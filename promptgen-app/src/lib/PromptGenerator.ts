@@ -194,7 +194,7 @@ export const generatePrompt = (input: PromptInput): string => {
 
   if (wantHtml) {
     const inlineNote = buildMode === "html_only" 
-      ? "\\n- All data, placeholder images, equations, citations, demo numbers, and app content are INLINED into the single HTML file (BUILD_MODE = html_only). The file must open correctly by double-click / file:// with no local HTTP server, no build step, no fetch() of local files, and no separate CSS/JS/data/image assets. Exact-pinned CDN runtime libraries are acceptable only if the page still has a visible fallback message when a CDN is blocked; do not make python -m http.server the normal path." 
+      ? "\n- All data, placeholder images, equations, citations, demo numbers, and app content are INLINED into the single HTML file (BUILD_MODE = html_only). The file must open correctly by double-click / file:// with no local HTTP server, no build step, no fetch() of local files, and no separate CSS/JS/data/image assets. Exact-pinned CDN runtime libraries are acceptable only if the page still has a visible fallback message when a CDN is blocked; do not make python -m http.server the normal path." 
       : "";
 
     blocks.push(`USER-FACING SURFACE
@@ -297,7 +297,7 @@ export const generatePrompt = (input: PromptInput): string => {
   }
 
   blocks.push(`CONSTRAINTS
-- Default model / dataset / SKU: ${defaultModel}
+- Default model / dataset / SKU: ${defaultModel || 'Let the model decide'}
 - License / privacy / offline: ${licenseOffline}
 - Single-file vs build step: ${buildStep}`);
 
@@ -316,7 +316,8 @@ export const generatePrompt = (input: PromptInput): string => {
   (3) every required section has substantial audience-appropriate content, and (4) math renders
   as formatted equations with no visible raw LaTeX delimiters or MathJax errors.`);
 
-  const allRefs = [...paperPdfFiles, ...paperPdfUrls].map(ref => `@${ref}`).join("\n");
+  const filesList = paperPdfFiles.map(ref => `@${ref}`);
+  const allRefs = [...filesList, ...paperPdfUrls].join("\n");
 
   blocks.push(`EXAMPLE PROMPT
 Please refer to "Prompt.md" I used to create a similar project.

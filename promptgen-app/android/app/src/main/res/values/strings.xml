@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">PromptGen</string>
+    <string name="title_activity_main">PromptGen</string>
+    <string name="package_name">com.biomig.promptgen</string>
+    <string name="custom_url_scheme">com.biomig.promptgen</string>
+</resources>

@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "PromptGen",
+  "version": "1.0.0",
+  "description": "Reverse-engineer academic papers into standalone educational tools.",
+  "action": {},
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "128": "icon128.png"
+  }
+}

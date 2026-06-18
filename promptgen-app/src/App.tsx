@@ -2,11 +2,24 @@ import { useState, useEffect, useRef } from 'react';
 import { generatePrompt, AUDIENCE_PRESETS, BUILD_MODES } from './lib/PromptGenerator';
 import { Moon, Sun, Copy, Check, UploadCloud, X, Globe, Settings, ChevronDown, ChevronUp } from 'lucide-react';
 import { cn } from './lib/utils';
+import hBanner from './assets/Logo_PG_hBanner2.png';
+import qThumb2 from './assets/Logo_PG_qThumbnail2.png';
+
+const LANGUAGES = [
+  "English",
+  "繁體中文",
+  "简体中文",
+  "日本語",
+  "한국어",
+  "Español",
+  "Français",
+  "Deutsch"
+];
 
 const TRANSLATIONS = {
   en: {
     title: "PromptGen: Model Tree & HTML Engine",
-    subtitle: "Reverse-engineer academic papers into standalone educational tools.",
+    subtitle: "Reverse-engineer academic papers into standalone educational tools",
     taskType: "Task Type",
     taskType_academic: "Academic Article Review & Reverse Engineering",
     taskType_codebase: "Codebase Analysis",
@@ -34,7 +47,7 @@ const TRANSLATIONS = {
   },
   zh: {
     title: "PromptGen: 模型樹與 HTML 引擎",
-    subtitle: "將學術論文逆向工程為獨立的教學工具。",
+    subtitle: "將學術論文逆向工程為獨立的教學工具",
     taskType: "任務類型",
     taskType_academic: "學術文章審查與逆向工程",
     taskType_codebase: "程式碼庫分析",
@@ -97,7 +110,7 @@ export default function App() {
   const [audience, setAudience] = useState<string[]>([]);
   const [buildMode, setBuildMode] = useState("html_only");
   const [langA, setLangA] = useState("English");
-  const [langB, setLangB] = useState("繁體中文");
+  const [langB, setLangB] = useState("(n/a)");
 
   // Advanced settings
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -190,15 +203,21 @@ export default function App() {
       </div>
 
       {/* Header */}
-      <header className="sticky top-0 z-10 backdrop-blur-xl bg-background/60 border-b border-white/20 dark:border-white/10 shadow-sm">
-        <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
-          <div>
-            <h1 className="text-xl font-extrabold tracking-tight bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent drop-shadow-sm">
-              {t.title}
-            </h1>
-            <p className="text-xs text-muted-foreground hidden sm:block">{t.subtitle}</p>
+      <header className="sticky top-0 z-10 backdrop-blur-xl bg-background/60 border-b border-white/20 dark:border-white/10 shadow-sm py-2">
+        <div className="max-w-5xl mx-auto px-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <img src={hBanner} alt="PromptGen Banner" className="h-[35px] sm:h-[45px] md:h-[55px] w-auto object-contain shrink-0" />
+            <div className="flex flex-col justify-center">
+              <h1 className="text-[10px] sm:text-xs md:text-sm lg:text-base font-extrabold tracking-tight bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent leading-tight">
+                {t.title}
+              </h1>
+              <p className="text-[8px] sm:text-[9px] md:text-[10px] lg:text-xs text-muted-foreground leading-tight mt-0.5 hidden sm:block">
+                {t.subtitle}
+              </p>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3 sm:gap-5">
+            <div className="flex items-center gap-2">
             <button 
               onClick={toggleLang}
               className="p-2 rounded-md hover:bg-muted transition-colors flex items-center gap-1 text-sm font-medium"
@@ -212,11 +231,12 @@ export default function App() {
             >
               {theme === 'light' ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
             </button>
+            </div>
           </div>
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-4 mt-8 grid grid-cols-1 lg:grid-cols-2 gap-8 relative z-0">
+      <main className="max-w-5xl mx-auto px-4 mt-3 grid grid-cols-1 lg:grid-cols-2 gap-8 relative z-0">
         
         {/* Left Column: Form */}
         <div className="space-y-6">
@@ -365,21 +385,28 @@ export default function App() {
                 <label className="block text-sm font-medium mb-1">
                   {t.primaryLang} <span className="text-destructive">*</span>
                 </label>
-                <input 
-                  type="text" 
+                <select 
                   value={langA}
                   onChange={e => setLangA(e.target.value)}
                   className="w-full bg-background border border-border rounded-md px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                />
+                >
+                  {LANGUAGES.map(l => (
+                    <option key={l} value={l}>{l}</option>
+                  ))}
+                </select>
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1">{t.secondaryLang}</label>
-                <input 
-                  type="text" 
+                <select 
                   value={langB}
                   onChange={e => setLangB(e.target.value)}
                   className="w-full bg-background border border-border rounded-md px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                />
+                >
+                  <option value="(n/a)">(n/a)</option>
+                  {LANGUAGES.map(l => (
+                    <option key={l} value={l} disabled={l === langA}>{l}</option>
+                  ))}
+                </select>
               </div>
             </div>
 
@@ -404,7 +431,7 @@ export default function App() {
                       type="text" 
                       value={defaultModel}
                       onChange={e => setDefaultModel(e.target.value)}
-                      placeholder="<name it>"
+                      placeholder="e.g. Claude 3.5 Sonnet, GPT-4o"
                       className="w-full bg-background border border-border rounded-md px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
                     />
                   </div>
@@ -464,19 +491,27 @@ export default function App() {
               )}
             </div>
             
-            <div className="flex-1 min-h-[500px]">
+            <div className="flex-1 min-h-[500px] relative bg-background/50 backdrop-blur-sm border border-white/10 dark:border-white/5 rounded-xl shadow-inner overflow-hidden">
+              <div className="absolute inset-0 flex items-center justify-center opacity-10 pointer-events-none z-0">
+                <img src={qThumb2} alt="Watermark" className="w-1/2 max-w-[250px] object-contain grayscale dark:invert" />
+              </div>
+
               {generatedPrompt ? (
                 <textarea 
                   readOnly
                   value={generatedPrompt}
-                  className="w-full h-full bg-background/50 backdrop-blur-sm border border-white/10 dark:border-white/5 rounded-xl p-4 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-secondary/50 resize-none leading-relaxed shadow-inner"
+                  className="relative z-10 w-full h-full bg-transparent p-4 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-secondary/50 resize-none leading-relaxed"
                 />
               ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center border-2 border-dashed border-border rounded-xl bg-background/30 text-muted-foreground text-sm font-medium text-center p-4">
+                <div className="relative z-10 w-full h-full flex flex-col items-center justify-center border-2 border-dashed border-transparent text-muted-foreground text-sm font-medium text-center p-4">
                   <span>{t.fillFormHint}</span>
                   <span>{t.fillFormAction}</span>
                 </div>
               )}
+            </div>
+            {/* Version Number at the bottom right corner outside the box */}
+            <div className="mt-2 text-right text-xs text-muted-foreground font-mono opacity-60">
+              v1.0.0
             </div>
           </div>
         </div>
