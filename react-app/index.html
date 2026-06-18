@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PromptGen for U</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3b82f6',
+                        secondary: '#8b5cf6'
+                    }
+                }
+            }
+        };
+    </script>
+    <!-- MathJax Configuration -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)'], ['$', '$']],
+                displayMath: [['\\[', '\\]'], ['$$', '$$']],
+                processEscapes: true
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+    
+    <!-- React & ReactDOM (Pinned Versions) -->
+    <script crossorigin src="https://unpkg.com/react@18.2.0/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
+    <!-- Babel Standalone (Pinned Version) -->
+    <script crossorigin src="https://unpkg.com/@babel/standalone@7.23.0/babel.min.js"></script>
+
+    <!-- Global CSS -->
+    <style>
+        mjx-container { display: inline-block; vertical-align: baseline; }
+        mjx-container svg { display: inline; vertical-align: baseline; }
+        mjx-container[display="true"] { display: block; text-align: center; margin: 1em 0; }
+        mjx-container[display="true"] svg { display: inline-block; }
+        html { scroll-behavior: smooth; }
+        section { scroll-margin-top: 80px; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-gray-100 transition-colors duration-300 min-h-screen">
+    
+    <div id="error-overlay" style="display:none; position:fixed; bottom:0; left:0; right:0; background:red; color:white; padding:10px; z-index:9999; font-family:monospace; max-height:30vh; overflow-y:auto;"></div>
+
+    <div id="root">
+        <div style="display:flex; justify-content:center; items-center; height:100vh; flex-direction:column; align-items:center;">
+            <h2>Loading PromptGen Artifact...</h2>
+            <p>If this stays visible, please check the console for errors or ensure CDNs are accessible.</p>
+        </div>
+    </div>
+
+    <script>
+        window.addEventListener('error', function(e) {
+            const overlay = document.getElementById('error-overlay');
+            overlay.style.display = 'block';
+            overlay.innerHTML += '<div><b>Error:</b> ' + e.message + ' at ' + e.filename + ':' + e.lineno + '</div>';
+        });
+    </script>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        const CONTENT = {"en": {"title": "PromptGen for U", "subtitle": "A Master Chef's Recipe Builder for Academic Reading", "nav_what": "What & Why", "nav_superiority": "Why It's Better", "nav_how": "How It Works", "nav_swot": "Strengths & Limits", "nav_metrics": "Key Metrics", "nav_applications": "Applications", "nav_game": "Interactive Game", "nav_flashcards": "Flashcards", "nav_future": "Future", "section_1_title": "What It Is and Why It Matters", "section_1_body": ["Imagine you are given a massive, dense textbook on a topic you know nothing about. To understand it, you could read every single word, or you could ask an expert to break it down for you. But what if the expert speaks in jargon that makes it even harder to understand? The 'Prompt Generator for U' (PromptGen) is like a magical translator that sits between you and an ultra-smart AI.", "In technical terms, PromptGen is a Jupyter Notebook tool that reverse-engineers the process of creating complex LLM (Large Language Model) prompts. It takes the metadata of an academic paper\u2014such as the PDF file, project name, and subject\u2014and dynamically constructs a highly specific, multi-layered prompt tailored exactly to your learning style (e.g., student, executive, professor).", "Why does this matter in daily life? Because reading academic papers is notoriously difficult and time-consuming. Most students spend hours just deciphering the terminology before they can even grasp the core concepts. By using PromptGen, you are essentially building a customized 'teaching bundle' that explains the paper to you in a way you actually understand. It bridges the gap between high-level research and accessible education.", "For example, if you set the audience to 'student', the generated prompt explicitly tells the AI to use analogies, 5W1H frameworks, and interactive games to teach you the concepts. It ensures that the AI doesn't just spit out a boring summary, but instead acts like a world-class tutor sitting right beside you."], "section_2_title": "Why It Is Superior to Predecessors", "section_2_body": ["Before PromptGen, if you wanted an AI to explain a paper, you might simply upload the PDF to ChatGPT and say, 'Summarize this for me.' This 'zero-shot' approach often yields generic, superficial results. The AI might miss the nuanced methodology, skip the limitations, or use terminology that you don't understand.", "PromptGen is fundamentally superior because it employs a 'meta-prompting' strategy. Instead of asking you to write a good prompt, PromptGen writes the prompt *for* you using expert-crafted templates. It combines a robust baseline UX (like ensuring a sticky navigation bar and i18n support) with audience-specific teaching strategies.", "Let's compare this to manual prompt engineering. Manually, you would have to remember to ask the AI to include a SWOT analysis, create flashcards, format equations properly in MathJax, and prevent hallucinations. PromptGen automatically injects all these constraints into the final prompt. It acts as an architectural blueprint, ensuring the AI produces a structured, comprehensive, and interactive React application.", "Furthermore, PromptGen explicitly handles edge cases. It has built-in instructions to prevent the AI from generating incomplete sections or outputting raw markdown when HTML is expected. This level of deterministic control over the LLM output is what makes PromptGen not just a wrapper, but a sophisticated prompt compiler."], "section_3_title": "Step-by-Step: How It Works", "section_3_body": ["Using PromptGen is surprisingly straightforward, despite the complex engineering under the hood. The process can be broken down into three main phases: Configuration, Compilation, and Generation.", "First, the Configuration phase. You start by providing the foundational metadata. You input the `projectName` and `subject`. Then, you provide the `paper_pdfs` or `paper_urls`. Crucially, you select your `audiencePreset`. For instance, choosing the 'student' preset automatically loads a suite of UX hooks like flashcards and games, while setting the tone to 'friendly and accessible'.", "Second, the Compilation phase. Once you run the Jupyter Notebook, the Python code acts as an engine. It takes your configurations and merges them with massive, pre-written instructional blocks. It builds the system prompt piece by piece: appending the formatting rules (like 'Use single-file HTML'), adding the quality guardrails (like 'Write at least 250 words per section'), and injecting the audience-specific requirements.", "Finally, the Generation phase. The notebook outputs a massive text block\u2014the final prompt. You simply copy this prompt and paste it into your favorite advanced LLM (like Gemini 1.5 Pro or GPT-4o). The LLM reads the instructions and generates the teaching artifact, perfectly formatted and ready to use. It's a pipeline from a complex PDF to a personalized learning app."], "section_4_title": "Strengths and Limitations (SWOT)", "section_4_body": ["**Strengths:** The greatest strength of PromptGen is its ability to democratize complex knowledge. By standardizing the creation of high-quality prompts, it allows anyone\u2014regardless of their prompt-engineering skills\u2014to extract deep, personalized insights from dense academic literature. Its modular design also means that adding new audience presets or output formats is as simple as updating a Python dictionary.", "**Weaknesses:** PromptGen is highly dependent on the underlying LLM's context window and capability. If the final generated prompt is 10,000 tokens long, and the paper is 50,000 tokens, the LLM must be powerful enough to handle that massive context without 'forgetting' instructions in the middle. Furthermore, because the output format is so rigid (e.g., demanding a single-file React app), weaker models might hallucinate syntax errors or fail to complete the code.", "**Opportunities:** The architecture of PromptGen can easily be extended beyond academic papers. The same logic could be applied to analyzing entire software codebases, generating complex business intelligence reports, or even creating interactive legal summaries. The concept of 'Prompt Compilers' is a rapidly growing field.", "**Threats:** As LLMs natively become better at understanding complex, zero-shot instructions or developing their own agentic workflows (like OpenAI's Advanced Data Analysis), the need for explicit, massive system prompts might decrease. However, for deterministic, highly structured UI generation, structured meta-prompting will likely remain relevant."], "section_5_title": "Metrics Explained with Context", "section_5_body": ["When dealing with PromptGen and LLMs, there are a few key metrics that dictate success: Context Window, Token Count, and Generation Speed. Let's break these down without the jargon.", "**Context Window:** Think of this as the AI's short-term memory. If an AI has a context window of 128,000 tokens, it means it can 'read' and 'remember' roughly a 300-page book all at once. PromptGen relies heavily on large context windows because the prompt itself (the instructions) is very long, and the academic paper it's analyzing is also long.", "**Token Count:** A token is roughly equivalent to a word or a piece of a word. The prompts generated by PromptGen are massive\u2014often exceeding 2,000 tokens just in instructions. This 'heavy' prompting is necessary to enforce the strict quality guardrails (like making sure the AI writes 250+ words per section instead of a tiny summary).", "**Generation Speed (Time to First Byte):** Because the LLM is being asked to read a massive document and write a complex, interactive React application in a single go, the generation can take anywhere from 30 seconds to 2 minutes. While this sounds slow compared to a typical Google search, remember that the AI is effectively building a bespoke educational app from scratch in real-time."], "section_6_title": "Real-World Applications and Impact", "section_6_body": ["How does this actually impact the real world? Imagine a group of college students studying for a finals exam on advanced machine learning. Instead of each student spending 5 hours trying to decipher a foundational paper like 'Attention Is All You Need', one student runs the paper through PromptGen.", "The output is an interactive web page complete with flashcards, a glossary, and analogies comparing neural networks to filing cabinets. The study group can now interact with the material, test their knowledge with the built-in games, and actually understand the core mechanics in a fraction of the time.", "Beyond students, independent researchers and autodidacts can use PromptGen to rapidly catch up on fields outside their expertise. A biologist trying to understand a new computational biology algorithm can set the audience to 'layperson' and have the math explained through biological analogies. It fundamentally lowers the barrier to entry for interdisciplinary research."], "section_9_title": "Challenges and a Bright Future", "section_9_body": ["While PromptGen is powerful, the main challenge lies in the 'Context Squeeze'. As we add more features, UI components, and strict constraints to the prompt, we leave less room for the AI to actually process the paper. Furthermore, ensuring that the generated React code is bug-free in a single-shot generation is incredibly difficult.", "However, the future is exceptionally bright. As models like Gemini 1.5 Pro offer context windows up to 2 million tokens, the 'Context Squeeze' becomes a thing of the past. We are entering an era where you can upload an entire library of papers alongside a massive PromptGen instruction set, and receive a complete, interactive curriculum in return.", "Ultimately, PromptGen represents a shift from 'searching for answers' to 'generating customized educational experiences'. It empowers learners to consume knowledge on their own terms, in their own language, and at their own pace."]}, "zh": {"title": "\u70ba\u60a8\u8a2d\u8a08\u7684\u63d0\u793a\u8a5e\u751f\u6210\u5668", "subtitle": "\u5b78\u8853\u95b1\u8b80\u7684\u7c73\u5176\u6797\u4e3b\u5eda\u98df\u8b5c\u751f\u6210\u5668", "nav_what": "\u9019\u662f\u4ec0\u9ebc\u8207\u70ba\u4f55\u91cd\u8981", "nav_superiority": "\u70ba\u4f55\u8d85\u8d8a\u524d\u4ee3", "nav_how": "\u904b\u4f5c\u539f\u7406", "nav_swot": "\u512a\u52e2\u8207\u9650\u5236", "nav_metrics": "\u95dc\u9375\u6307\u6a19", "nav_applications": "\u5be6\u969b\u61c9\u7528", "nav_game": "\u4e92\u52d5\u904a\u6232", "nav_flashcards": "\u8a18\u61b6\u5b57\u5361", "nav_future": "\u672a\u4f86\u5c55\u671b", "section_1_title": "\u9019\u662f\u4ec0\u9ebc\u4ee5\u53ca\u70ba\u4ec0\u9ebc\u5b83\u5728\u65e5\u5e38\u751f\u6d3b\u4e2d\u5f88\u91cd\u8981", "section_1_body": ["\u60f3\u50cf\u4e00\u4e0b\uff0c\u6709\u4eba\u7d66\u4e86\u4f60\u4e00\u672c\u95dc\u65bc\u4f60\u4e00\u7121\u6240\u77e5\u7684\u4e3b\u984c\u7684\u539a\u91cd\u6559\u79d1\u66f8\u3002\u70ba\u4e86\u7406\u89e3\u5b83\uff0c\u4f60\u53ef\u4ee5\u9010\u5b57\u95b1\u8b80\uff0c\u6216\u8005\u4f60\u53ef\u4ee5\u8acb\u4e00\u4f4d\u5c08\u5bb6\u70ba\u4f60\u62c6\u89e3\u5b83\u3002\u4f46\u662f\uff0c\u5982\u679c\u9019\u4f4d\u5c08\u5bb6\u6eff\u53e3\u5c08\u696d\u8853\u8a9e\uff0c\u8b93\u4f60\u66f4\u96e3\u7406\u89e3\u600e\u9ebc\u8fa6\uff1f\u300cPrompt Generator for U\u300d\uff08PromptGen\uff09\u5c31\u50cf\u662f\u4e00\u500b\u795e\u5947\u7684\u7ffb\u8b6f\u5b98\uff0c\u7ad9\u5728\u4f60\u548c\u4e00\u500b\u8d85\u7d1a\u8070\u660e\u7684\u4eba\u5de5\u667a\u6167\u4e4b\u9593\u3002", "\u7528\u6280\u8853\u8853\u8a9e\u4f86\u8aaa\uff0cPromptGen \u662f\u4e00\u500b Jupyter Notebook \u5de5\u5177\uff0c\u5b83\u5c0d\u5275\u5efa\u8907\u96dc\u7684 LLM\uff08\u5927\u578b\u8a9e\u8a00\u6a21\u578b\uff09\u63d0\u793a\u8a5e\u7684\u904e\u7a0b\u9032\u884c\u4e86\u9006\u5411\u5de5\u7a0b\u3002\u5b83\u63a5\u6536\u5b78\u8853\u8ad6\u6587\u7684\u5143\u6578\u64da\uff08\u5982 PDF \u6a94\u6848\u3001\u5c08\u6848\u540d\u7a31\u548c\u4e3b\u984c\uff09\uff0c\u4e26\u52d5\u614b\u69cb\u5efa\u4e00\u500b\u9ad8\u5ea6\u5177\u9ad4\u3001\u591a\u5c64\u6b21\u7684\u63d0\u793a\u8a5e\uff0c\u5b8c\u5168\u70ba\u60a8\u7684\u5b78\u7fd2\u98a8\u683c\u91cf\u8eab\u5b9a\u5236\uff08\u4f8b\u5982\uff1a\u5b78\u751f\u3001\u9ad8\u968e\u4e3b\u7ba1\u3001\u6559\u6388\uff09\u3002", "\u70ba\u4ec0\u9ebc\u9019\u5728\u65e5\u5e38\u751f\u6d3b\u4e2d\u5f88\u91cd\u8981\uff1f\u56e0\u70ba\u95b1\u8b80\u5b78\u8853\u8ad6\u6587\u51fa\u4e86\u540d\u7684\u56f0\u96e3\u4e14\u8017\u6642\u3002\u5927\u591a\u6578\u5b78\u751f\u5728\u638c\u63e1\u6838\u5fc3\u6982\u5ff5\u4e4b\u524d\uff0c\u5149\u662f\u89e3\u8b80\u8853\u8a9e\u5c31\u8981\u82b1\u4e0a\u597d\u5e7e\u500b\u5c0f\u6642\u3002\u900f\u904e\u4f7f\u7528 PromptGen\uff0c\u60a8\u5be6\u8cea\u4e0a\u662f\u5728\u5efa\u7acb\u4e00\u500b\u5ba2\u88fd\u5316\u7684\u300c\u6559\u5b78\u5305\u300d\uff0c\u7528\u60a8\u771f\u6b63\u807d\u5f97\u61c2\u7684\u65b9\u5f0f\u5411\u60a8\u89e3\u91cb\u8ad6\u6587\u3002\u5b83\u5f4c\u5408\u4e86\u9ad8\u6df1\u7814\u7a76\u8207\u666e\u53ca\u6559\u80b2\u4e4b\u9593\u7684\u9d3b\u6e9d\u3002", "\u4f8b\u5982\uff0c\u5982\u679c\u60a8\u5c07\u53d7\u773e\u8a2d\u5b9a\u70ba\u300c\u5b78\u751f\u300d\uff0c\u751f\u6210\u7684\u63d0\u793a\u8a5e\u6703\u660e\u78ba\u544a\u8a34 AI \u4f7f\u7528\u985e\u6bd4\u30015W1H \u6846\u67b6\u548c\u4e92\u52d5\u904a\u6232\u4f86\u6559\u60a8\u9019\u4e9b\u6982\u5ff5\u3002\u5b83\u78ba\u4fdd AI \u4e0d\u53ea\u662f\u5410\u51fa\u7121\u804a\u7684\u6458\u8981\uff0c\u800c\u662f\u50cf\u4e00\u4f4d\u4e16\u754c\u7d1a\u7684\u5bb6\u6559\u5750\u5728\u60a8\u8eab\u65c1\u4e00\u6a23\u3002"], "section_2_title": "\u70ba\u4f55\u5b83\u512a\u65bc\u524d\u4ee3\u65b9\u6cd5", "section_2_body": ["\u5728 PromptGen \u51fa\u73fe\u4e4b\u524d\uff0c\u5982\u679c\u60a8\u60f3\u8b93 AI \u89e3\u91cb\u4e00\u7bc7\u8ad6\u6587\uff0c\u60a8\u53ef\u80fd\u53ea\u9700\u5c07 PDF \u4e0a\u50b3\u5230 ChatGPT \u4e26\u8aaa\uff1a\u300c\u5e6b\u6211\u7e3d\u7d50\u4e00\u4e0b\u3002\u300d\u9019\u7a2e\u300c\u96f6\u6a23\u672c\uff08zero-shot\uff09\u300d\u7684\u65b9\u6cd5\u901a\u5e38\u6703\u7522\u751f\u901a\u7528\u7684\u3001\u8868\u9762\u7684\u7d50\u679c\u3002AI \u53ef\u80fd\u6703\u5ffd\u7565\u7d30\u5fae\u7684\u65b9\u6cd5\u8ad6\uff0c\u8df3\u904e\u9650\u5236\u689d\u4ef6\uff0c\u6216\u8005\u4f7f\u7528\u60a8\u4e0d\u7406\u89e3\u7684\u8853\u8a9e\u3002", "PromptGen \u5728\u6839\u672c\u4e0a\u66f4\u52dd\u4e00\u7c4c\uff0c\u56e0\u70ba\u5b83\u63a1\u7528\u4e86\u300c\u5143\u63d0\u793a\uff08meta-prompting\uff09\u300d\u7b56\u7565\u3002\u8207\u5176\u8981\u6c42\u60a8\u5beb\u51fa\u4e00\u500b\u597d\u7684\u63d0\u793a\u8a5e\uff0cPromptGen \u4f7f\u7528\u5c08\u5bb6\u7cbe\u5fc3\u88fd\u4f5c\u7684\u6a21\u677f\u70ba\u60a8\u5beb\u597d\u63d0\u793a\u8a5e\u3002\u5b83\u5c07\u5f37\u5927\u7684\u57fa\u790e\u4f7f\u7528\u8005\u9ad4\u9a57\uff08\u4f8b\u5982\u78ba\u4fdd\u56fa\u5b9a\u7684\u5c0e\u89bd\u5217\u548c\u591a\u570b\u8a9e\u8a00\u652f\u63f4\uff09\u8207\u91dd\u5c0d\u7279\u5b9a\u53d7\u773e\u7684\u6559\u5b78\u7b56\u7565\u7d50\u5408\u5728\u4e00\u8d77\u3002", "\u8b93\u6211\u5011\u5c07\u6b64\u8207\u624b\u52d5\u7de8\u5beb\u63d0\u793a\u8a5e\u9032\u884c\u6bd4\u8f03\u3002\u5982\u679c\u662f\u624b\u52d5\u64cd\u4f5c\uff0c\u60a8\u5fc5\u9808\u8a18\u4f4f\u8981\u6c42 AI \u5305\u542b SWOT \u5206\u6790\u3001\u5efa\u7acb\u8a18\u61b6\u5b57\u5361\u3001\u5728 MathJax \u4e2d\u6b63\u78ba\u683c\u5f0f\u5316\u65b9\u7a0b\u5f0f\uff0c\u4e26\u9632\u6b62\u7522\u751f\u5e7b\u89ba\u3002PromptGen \u6703\u81ea\u52d5\u5c07\u6240\u6709\u9019\u4e9b\u9650\u5236\u689d\u4ef6\u6ce8\u5165\u5230\u6700\u7d42\u7684\u63d0\u793a\u8a5e\u4e2d\u3002\u5b83\u5145\u7576\u67b6\u69cb\u85cd\u5716\uff0c\u78ba\u4fdd AI \u751f\u6210\u4e00\u500b\u7d50\u69cb\u5316\u3001\u5168\u9762\u4e14\u5177\u4e92\u52d5\u6027\u7684 React \u61c9\u7528\u7a0b\u5f0f\u3002", "\u6b64\u5916\uff0cPromptGen \u660e\u78ba\u8655\u7406\u4e86\u908a\u7de3\u60c5\u6cc1\u3002\u5b83\u5167\u5efa\u4e86\u6307\u4ee4\u4f86\u9632\u6b62 AI \u751f\u6210\u4e0d\u5b8c\u6574\u7684\u7ae0\u7bc0\uff0c\u6216\u5728\u9810\u671f\u8f38\u51fa HTML \u6642\u8f38\u51fa\u539f\u59cb\u7684 Markdown\u3002\u9019\u7a2e\u5c0d LLM \u8f38\u51fa\u7684\u78ba\u5b9a\u6027\u63a7\u5236\uff0c\u4f7f\u5f97 PromptGen \u4e0d\u50c5\u50c5\u662f\u4e00\u500b\u5305\u88dd\u5668\uff0c\u800c\u662f\u4e00\u500b\u8907\u96dc\u7684\u63d0\u793a\u8a5e\u7de8\u8b6f\u5668\u3002"], "section_3_title": "\u4e00\u6b65\u4e00\u6b65\u4f86\uff1a\u5b83\u662f\u5982\u4f55\u904b\u4f5c\u7684", "section_3_body": ["\u5118\u7ba1\u5e95\u5c64\u5de5\u7a0b\u5f88\u8907\u96dc\uff0c\u4f46\u4f7f\u7528 PromptGen \u537b\u51fa\u5947\u5730\u7c21\u55ae\u3002\u9019\u500b\u904e\u7a0b\u53ef\u4ee5\u5206\u70ba\u4e09\u500b\u4e3b\u8981\u968e\u6bb5\uff1a\u914d\u7f6e\u3001\u7de8\u8b6f\u548c\u751f\u6210\u3002", "\u9996\u5148\u662f\u914d\u7f6e\u968e\u6bb5\u3002\u60a8\u5f9e\u63d0\u4f9b\u57fa\u790e\u5143\u6578\u64da\u958b\u59cb\u3002\u60a8\u8f38\u5165 `projectName` \u548c `subject`\u3002\u7136\u5f8c\uff0c\u60a8\u63d0\u4f9b `paper_pdfs` \u6216 `paper_urls`\u3002\u6700\u95dc\u9375\u7684\u662f\uff0c\u60a8\u9078\u64c7\u60a8\u7684 `audiencePreset`\uff08\u53d7\u773e\u9810\u8a2d\uff09\u3002\u4f8b\u5982\uff0c\u9078\u64c7\u300c\u5b78\u751f\u300d\u9810\u8a2d\u6703\u81ea\u52d5\u8f09\u5165\u4e00\u5957 UX \u639b\u9264\uff08\u5982\u8a18\u61b6\u5b57\u5361\u548c\u904a\u6232\uff09\uff0c\u540c\u6642\u5c07\u8a9e\u6c23\u8a2d\u5b9a\u70ba\u300c\u53cb\u597d\u4e14\u5e73\u6613\u8fd1\u4eba\u300d\u3002", "\u5176\u6b21\u662f\u7de8\u8b6f\u968e\u6bb5\u3002\u7576\u60a8\u904b\u884c Jupyter Notebook \u6642\uff0cPython \u7a0b\u5f0f\u78bc\u5c31\u50cf\u4e00\u500b\u5f15\u64ce\u3002\u5b83\u63a5\u6536\u60a8\u7684\u914d\u7f6e\uff0c\u4e26\u5c07\u5b83\u5011\u8207\u5927\u91cf\u7684\u3001\u9810\u5148\u5beb\u597d\u7684\u6307\u4ee4\u5340\u584a\u5408\u4f75\u3002\u5b83\u4e00\u584a\u4e00\u584a\u5730\u5efa\u7acb\u7cfb\u7d71\u63d0\u793a\u8a5e\uff1a\u9644\u52a0\u683c\u5f0f\u5316\u898f\u5247\uff08\u5982\u300c\u4f7f\u7528\u55ae\u4e00\u6a94\u6848 HTML\u300d\uff09\uff0c\u6dfb\u52a0\u54c1\u8cea\u8b77\u6b04\uff08\u5982\u300c\u6bcf\u500b\u7ae0\u7bc0\u81f3\u5c11\u5beb 250 \u500b\u5b57\u300d\uff09\uff0c\u4e26\u6ce8\u5165\u91dd\u5c0d\u53d7\u773e\u7684\u7279\u5b9a\u8981\u6c42\u3002", "\u6700\u5f8c\u662f\u751f\u6210\u968e\u6bb5\u3002Notebook \u6703\u8f38\u51fa\u4e00\u500b\u5de8\u5927\u7684\u6587\u5b57\u5340\u584a\u2014\u2014\u5373\u6700\u7d42\u7684\u63d0\u793a\u8a5e\u3002\u60a8\u53ea\u9700\u8907\u88fd\u6b64\u63d0\u793a\u8a5e\u4e26\u5c07\u5176\u8cbc\u4e0a\u5230\u60a8\u6700\u559c\u6b61\u7684\u9ad8\u968e LLM\uff08\u5982 Gemini 1.5 Pro \u6216 GPT-4o\uff09\u4e2d\u3002LLM \u8b80\u53d6\u6307\u4ee4\u4e26\u751f\u6210\u6559\u5b78\u5305\uff0c\u683c\u5f0f\u5b8c\u7f8e\u4e14\u96a8\u6642\u53ef\u7528\u3002\u9019\u662f\u4e00\u689d\u5f9e\u8907\u96dc\u7684 PDF \u5230\u500b\u4eba\u5316\u5b78\u7fd2\u61c9\u7528\u7a0b\u5f0f\u7684\u6d41\u6c34\u7dda\u3002"], "section_4_title": "\u7d9c\u5408\u512a\u52e2\u8207\u9650\u5236 (SWOT)", "section_4_body": ["**\u512a\u52e2 (Strengths)\uff1a** PromptGen \u6700\u5927\u7684\u512a\u52e2\u5728\u65bc\u5b83\u80fd\u5920\u4f7f\u8907\u96dc\u77e5\u8b58\u6c11\u4e3b\u5316\u3002\u900f\u904e\u6a19\u6e96\u5316\u9ad8\u54c1\u8cea\u63d0\u793a\u8a5e\u7684\u5275\u5efa\uff0c\u5b83\u8b93\u4efb\u4f55\u4eba\u2014\u2014\u7121\u8ad6\u5176\u63d0\u793a\u8a5e\u5de5\u7a0b\u6280\u80fd\u5982\u4f55\u2014\u2014\u90fd\u80fd\u5f9e\u5bc6\u96c6\u7684\u5b78\u8853\u6587\u737b\u4e2d\u63d0\u53d6\u6df1\u5165\u3001\u500b\u4eba\u5316\u7684\u898b\u89e3\u3002\u5176\u6a21\u7d44\u5316\u8a2d\u8a08\u4e5f\u610f\u5473\u8457\u6dfb\u52a0\u65b0\u7684\u53d7\u773e\u9810\u8a2d\u6216\u8f38\u51fa\u683c\u5f0f\u5c31\u50cf\u66f4\u65b0 Python \u5b57\u5178\u4e00\u6a23\u7c21\u55ae\u3002", "**\u52a3\u52e2 (Weaknesses)\uff1a** PromptGen \u9ad8\u5ea6\u4f9d\u8cf4\u5e95\u5c64 LLM \u7684\u4e0a\u4e0b\u6587\u8996\u7a97\u548c\u80fd\u529b\u3002\u5982\u679c\u6700\u7d42\u751f\u6210\u7684\u63d0\u793a\u8a5e\u9577\u9054 10,000 \u500b token\uff0c\u800c\u8ad6\u6587\u9577\u9054 50,000 \u500b token\uff0cLLM \u5fc5\u9808\u8db3\u5920\u5f37\u5927\uff0c\u624d\u80fd\u8655\u7406\u5982\u6b64\u9f90\u5927\u7684\u4e0a\u4e0b\u6587\uff0c\u800c\u4e0d\u6703\u5728\u4e2d\u9593\u300c\u5fd8\u8a18\u300d\u6307\u4ee4\u3002\u6b64\u5916\uff0c\u56e0\u70ba\u8f38\u51fa\u683c\u5f0f\u975e\u5e38\u56b4\u683c\uff08\u4f8b\u5982\uff0c\u8981\u6c42\u55ae\u4e00\u6a94\u6848\u7684 React \u61c9\u7528\u7a0b\u5f0f\uff09\uff0c\u8f03\u5f31\u7684\u6a21\u578b\u53ef\u80fd\u6703\u7522\u751f\u8a9e\u6cd5\u932f\u8aa4\u7684\u5e7b\u89ba\u6216\u7121\u6cd5\u5b8c\u6210\u7a0b\u5f0f\u78bc\u3002", "**\u6a5f\u6703 (Opportunities)\uff1a** PromptGen \u7684\u67b6\u69cb\u53ef\u4ee5\u8f15\u9b06\u64f4\u5c55\u5230\u5b78\u8853\u8ad6\u6587\u4e4b\u5916\u3002\u76f8\u540c\u7684\u908f\u8f2f\u53ef\u4ee5\u61c9\u7528\u65bc\u5206\u6790\u6574\u500b\u8edf\u9ad4\u7a0b\u5f0f\u78bc\u5eab\u3001\u751f\u6210\u8907\u96dc\u7684\u5546\u696d\u667a\u6167\u5831\u544a\uff0c\u751a\u81f3\u5275\u5efa\u4e92\u52d5\u5f0f\u6cd5\u5f8b\u6458\u8981\u3002\u300c\u63d0\u793a\u8a5e\u7de8\u8b6f\u5668\u300d\u7684\u6982\u5ff5\u662f\u4e00\u500b\u5feb\u901f\u589e\u9577\u7684\u9818\u57df\u3002", "**\u5a01\u8105 (Threats)\uff1a** \u96a8\u8457 LLM \u5728\u7406\u89e3\u8907\u96dc\u3001\u96f6\u6a23\u672c\u6307\u4ee4\u6216\u958b\u767c\u5176\u81ea\u8eab\u7684\u4ee3\u7406\u5de5\u4f5c\u6d41\u7a0b\uff08\u5982 OpenAI \u7684\u9032\u968e\u8cc7\u6599\u5206\u6790\uff09\u65b9\u9762\u539f\u751f\u8b8a\u5f97\u66f4\u597d\uff0c\u5c0d\u660e\u78ba\u3001\u9f90\u5927\u7cfb\u7d71\u63d0\u793a\u8a5e\u7684\u9700\u6c42\u53ef\u80fd\u6703\u6e1b\u5c11\u3002\u7136\u800c\uff0c\u5c0d\u65bc\u78ba\u5b9a\u6027\u7684\u3001\u9ad8\u5ea6\u7d50\u69cb\u5316\u7684 UI \u751f\u6210\uff0c\u7d50\u69cb\u5316\u7684\u5143\u63d0\u793a\u53ef\u80fd\u4ecd\u7136\u5177\u6709\u76f8\u95dc\u6027\u3002"], "section_5_title": "\u5e36\u6709\u80cc\u666f\u8aaa\u660e\u7684\u6307\u6a19", "section_5_body": ["\u5728\u8655\u7406 PromptGen \u548c LLM \u6642\uff0c\u6709\u5e7e\u500b\u6c7a\u5b9a\u6210\u529f\u7684\u95dc\u9375\u6307\u6a19\uff1a\u4e0a\u4e0b\u6587\u8996\u7a97 (Context Window)\u3001Token \u6578\u91cf\u548c\u751f\u6210\u901f\u5ea6\u3002\u8b93\u6211\u5011\u7528\u6c92\u6709\u884c\u8a71\u7684\u65b9\u5f0f\u4f86\u5206\u89e3\u9019\u4e9b\u6982\u5ff5\u3002", "**\u4e0a\u4e0b\u6587\u8996\u7a97 (Context Window)\uff1a** \u628a\u9019\u60f3\u6210\u662f AI \u7684\u77ed\u671f\u8a18\u61b6\u3002\u5982\u679c\u4e00\u500b AI \u7684\u4e0a\u4e0b\u6587\u8996\u7a97\u662f 128,000 \u500b token\uff0c\u9019\u610f\u5473\u8457\u5b83\u53ef\u4ee5\u4e00\u6b21\u300c\u95b1\u8b80\u300d\u4e26\u300c\u8a18\u4f4f\u300d\u5927\u7d04\u4e00\u672c 300 \u9801\u7684\u66f8\u3002PromptGen \u975e\u5e38\u4f9d\u8cf4\u5927\u578b\u4e0a\u4e0b\u6587\u8996\u7a97\uff0c\u56e0\u70ba\u63d0\u793a\u8a5e\u672c\u8eab\uff08\u6307\u4ee4\uff09\u975e\u5e38\u9577\uff0c\u800c\u5b83\u6b63\u5728\u5206\u6790\u7684\u5b78\u8853\u8ad6\u6587\u4e5f\u5f88\u9577\u3002", "**Token \u6578\u91cf (Token Count)\uff1a** \u4e00\u500b token \u5927\u81f4\u76f8\u7576\u65bc\u4e00\u500b\u55ae\u5b57\u6216\u55ae\u5b57\u7684\u4e00\u90e8\u5206\u3002PromptGen \u751f\u6210\u7684\u63d0\u793a\u8a5e\u975e\u5e38\u9f90\u5927\u2014\u2014\u901a\u5e38\u5149\u662f\u6307\u4ee4\u5c31\u8d85\u904e 2,000 \u500b token\u3002\u9019\u7a2e\u300c\u91cd\u5ea6\u300d\u7684\u63d0\u793a\u662f\u5fc5\u8981\u7684\uff0c\u4ee5\u5f37\u5236\u57f7\u884c\u56b4\u683c\u7684\u54c1\u8cea\u8b77\u6b04\uff08\u4f8b\u5982\u78ba\u4fdd AI \u5728\u6bcf\u500b\u7ae0\u7bc0\u5beb 250 \u500b\u5b57\u4ee5\u4e0a\uff0c\u800c\u4e0d\u662f\u4e00\u500b\u5fae\u5c0f\u7684\u6458\u8981\uff09\u3002", "**\u751f\u6210\u901f\u5ea6 (Generation Speed)\uff1a** \u56e0\u70ba LLM \u88ab\u8981\u6c42\u4e00\u6b21\u6027\u95b1\u8b80\u4e00\u4efd\u9f90\u5927\u7684\u6587\u4ef6\u4e26\u7de8\u5beb\u4e00\u500b\u8907\u96dc\u3001\u4e92\u52d5\u7684 React \u61c9\u7528\u7a0b\u5f0f\uff0c\u6240\u4ee5\u751f\u6210\u53ef\u80fd\u9700\u8981 30 \u79d2\u5230 2 \u5206\u9418\u7684\u6642\u9593\u3002\u96d6\u7136\u8207\u5178\u578b\u7684 Google \u641c\u5c0b\u76f8\u6bd4\u9019\u807d\u8d77\u4f86\u5f88\u6162\uff0c\u4f46\u8acb\u8a18\u4f4f\uff0cAI \u5be6\u969b\u4e0a\u662f\u5728\u5373\u6642\u5f9e\u982d\u958b\u59cb\u5efa\u7acb\u4e00\u500b\u5ba2\u88fd\u5316\u7684\u6559\u80b2\u61c9\u7528\u7a0b\u5f0f\u3002"], "section_6_title": "\u5be6\u969b\u61c9\u7528\u8207\u5f71\u97ff", "section_6_body": ["\u9019\u5be6\u969b\u4e0a\u5c0d\u73fe\u5be6\u4e16\u754c\u6709\u4f55\u5f71\u97ff\uff1f\u60f3\u50cf\u4e00\u7fa4\u5927\u5b78\u751f\u6b63\u5728\u70ba\u9ad8\u7b49\u6a5f\u5668\u5b78\u7fd2\u7684\u671f\u672b\u8003\u505a\u6e96\u5099\u3002\u8207\u5176\u8b93\u6bcf\u500b\u5b78\u751f\u82b1 5 \u500b\u5c0f\u6642\u8a66\u5716\u89e3\u8b80\u50cf\u300cAttention Is All You Need\u300d\u9019\u6a23\u7684\u57fa\u7840\u8ad6\u6587\uff0c\u4e0d\u5982\u8b93\u4e00\u500b\u5b78\u751f\u900f\u904e PromptGen \u8655\u7406\u9019\u7bc7\u8ad6\u6587\u3002", "\u8f38\u51fa\u7684\u7d50\u679c\u662f\u4e00\u500b\u4e92\u52d5\u5f0f\u7db2\u9801\uff0c\u914d\u6709\u8a18\u61b6\u5b57\u5361\u3001\u8a5e\u5f59\u8868\uff0c\u4ee5\u53ca\u5c07\u795e\u7d93\u7db2\u8def\u6bd4\u4f5c\u6a94\u6848\u6ac3\u7684\u985e\u6bd4\u3002\u5b78\u7fd2\u5c0f\u7d44\u73fe\u5728\u53ef\u4ee5\u8207\u6559\u6750\u4e92\u52d5\uff0c\u900f\u904e\u5167\u5efa\u7684\u904a\u6232\u6e2c\u8a66\u4ed6\u5011\u7684\u77e5\u8b58\uff0c\u4e26\u5728\u5f88\u77ed\u7684\u6642\u9593\u5167\u771f\u6b63\u7406\u89e3\u6838\u5fc3\u6a5f\u5236\u3002", "\u9664\u4e86\u5b78\u751f\u4e4b\u5916\uff0c\u7368\u7acb\u7814\u7a76\u4eba\u54e1\u548c\u81ea\u5b78\u8005\u4e5f\u53ef\u4ee5\u4f7f\u7528 PromptGen \u5feb\u901f\u8d95\u4e0a\u4ed6\u5011\u5c08\u696d\u9818\u57df\u4e4b\u5916\u7684\u9818\u57df\u3002\u4e00\u4f4d\u8a66\u5716\u7406\u89e3\u65b0\u8a08\u7b97\u751f\u7269\u5b78\u6f14\u7b97\u6cd5\u7684\u751f\u7269\u5b78\u5bb6\uff0c\u53ef\u4ee5\u5c07\u53d7\u773e\u8a2d\u5b9a\u70ba\u300c\u5916\u884c\u4eba\u300d\uff0c\u4e26\u900f\u904e\u751f\u7269\u5b78\u985e\u6bd4\u4f86\u89e3\u91cb\u6578\u5b78\u3002\u5b83\u5f9e\u6839\u672c\u4e0a\u964d\u4f4e\u4e86\u8de8\u5b78\u79d1\u7814\u7a76\u7684\u9580\u6abb\u3002"], "section_9_title": "\u6311\u6230\u8207\u5149\u660e\u7684\u672a\u4f86", "section_9_body": ["\u96d6\u7136 PromptGen \u5f88\u5f37\u5927\uff0c\u4f46\u4e3b\u8981\u7684\u6311\u6230\u5728\u65bc\u300c\u4e0a\u4e0b\u6587\u58d3\u7e2e (Context Squeeze)\u300d\u3002\u96a8\u8457\u6211\u5011\u5728\u63d0\u793a\u8a5e\u4e2d\u52a0\u5165\u66f4\u591a\u7684\u529f\u80fd\u3001UI \u5143\u4ef6\u548c\u56b4\u683c\u7684\u9650\u5236\uff0c\u7559\u7d66 AI \u5be6\u969b\u8655\u7406\u8ad6\u6587\u7684\u7a7a\u9593\u5c31\u8d8a\u5c11\u3002\u6b64\u5916\uff0c\u8981\u78ba\u4fdd\u55ae\u6b21\u751f\u6210\u7684 React \u7a0b\u5f0f\u78bc\u6c92\u6709 bug \u662f\u975e\u5e38\u56f0\u96e3\u7684\u3002", "\u7136\u800c\uff0c\u672a\u4f86\u7570\u5e38\u5149\u660e\u3002\u96a8\u8457\u50cf Gemini 1.5 Pro \u9019\u6a23\u7684\u6a21\u578b\u63d0\u4f9b\u9ad8\u9054 200 \u842c\u500b token \u7684\u4e0a\u4e0b\u6587\u8996\u7a97\uff0c\u300c\u4e0a\u4e0b\u6587\u58d3\u7e2e\u300d\u5c07\u6210\u70ba\u904e\u53bb\u3002\u6211\u5011\u6b63\u5728\u9032\u5165\u4e00\u500b\u6642\u4ee3\uff1a\u60a8\u53ef\u4ee5\u4e0a\u50b3\u4e00\u6574\u500b\u5716\u66f8\u9928\u7684\u8ad6\u6587\u4ee5\u53ca\u9f90\u5927\u7684 PromptGen \u6307\u4ee4\u96c6\uff0c\u4e26\u7372\u5f97\u4e00\u5957\u5b8c\u6574\u7684\u3001\u5177\u4e92\u52d5\u6027\u7684\u8ab2\u7a0b\u4f5c\u70ba\u56de\u5831\u3002", "\u6700\u7d42\uff0cPromptGen \u4ee3\u8868\u4e86\u5f9e\u300c\u5c0b\u627e\u7b54\u6848\u300d\u5230\u300c\u751f\u6210\u5ba2\u88fd\u5316\u6559\u80b2\u9ad4\u9a57\u300d\u7684\u8f49\u8b8a\u3002\u5b83\u8ce6\u4e88\u5b78\u7fd2\u8005\u6b0a\u529b\uff0c\u8b93\u4ed6\u5011\u80fd\u4ee5\u81ea\u5df1\u7684\u689d\u4ef6\u3001\u81ea\u5df1\u7684\u8a9e\u8a00\u548c\u81ea\u5df1\u7684\u7bc0\u594f\u4f86\u5438\u6536\u77e5\u8b58\u3002"]}};
+
+        class ErrorBoundary extends React.Component {
+            constructor(props) {
+                super(props);
+                this.state = { hasError: false, error: null };
+            }
+            static getDerivedStateFromError(error) {
+                return { hasError: true, error };
+            }
+            componentDidCatch(error, errorInfo) {
+                console.error("React ErrorBoundary caught an error:", error, errorInfo);
+            }
+            render() {
+                if (this.state.hasError) {
+                    return <div className="p-8 text-red-500 bg-red-50 border border-red-200 rounded-lg m-4"><h1>Something went wrong.</h1><pre>{this.state.error.toString()}</pre></div>;
+                }
+                return this.props.children;
+            }
+        }
+
+        const StickyNav = ({ lang, setLang, theme, setTheme, t }) => {
+            const toggleTheme = () => {
+                const newTheme = theme === 'light' ? 'dark' : 'light';
+                setTheme(newTheme);
+                if (newTheme === 'dark') {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+                try { localStorage.setItem('theme', newTheme); } catch(e) {}
+            };
+
+            const toggleLang = () => {
+                const newLang = lang === 'en' ? 'zh' : 'en';
+                setLang(newLang);
+                try { localStorage.setItem('lang', newLang); } catch(e) {}
+            };
+
+            return (
+                <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 dark:bg-gray-800/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-700 shadow-sm">
+                    <div className="max-w-6xl mx-auto px-4 py-3">
+                        <div className="flex flex-col sm:flex-row justify-between items-center gap-2">
+                            <div className="font-bold text-xl bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-purple-600">
+                                {t.title}
+                            </div>
+                            <div className="flex flex-wrap justify-center gap-3 text-sm font-medium">
+                                <a href="#intro" className="hover:text-blue-500 transition-colors">{t.nav_what}</a>
+                                <a href="#superiority" className="hover:text-blue-500 transition-colors">{t.nav_superiority}</a>
+                                <a href="#how" className="hover:text-blue-500 transition-colors">{t.nav_how}</a>
+                                <a href="#swot" className="hover:text-blue-500 transition-colors">{t.nav_swot}</a>
+                                <a href="#interactive" className="hover:text-blue-500 transition-colors">{t.nav_game}</a>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <button onClick={toggleLang} className="px-3 py-1 bg-gray-200 dark:bg-gray-700 rounded-md hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors text-sm font-bold">
+                                    {lang === 'en' ? '繁中' : 'EN'}
+                                </button>
+                                <button onClick={toggleTheme} className="px-3 py-1 bg-gray-200 dark:bg-gray-700 rounded-md hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors text-sm">
+                                    {theme === 'light' ? '🌙' : '☀️'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </nav>
+            );
+        };
+
+        const Section = ({ id, title, paragraphs }) => (
+            <section id={id} className="py-8 border-b border-gray-200 dark:border-gray-800 last:border-0">
+                <h2 className="text-3xl font-bold mb-6 text-gray-800 dark:text-gray-100">{title}</h2>
+                <div className="space-y-4 text-lg leading-relaxed text-gray-700 dark:text-gray-300">
+                    {paragraphs.map((p, idx) => <p key={idx}>{p}</p>)}
+                </div>
+            </section>
+        );
+
+        const Flashcards = ({ lang }) => {
+            const [flipped, setFlipped] = useState(false);
+            const cards = {
+                en: { q: "What is the Context Squeeze?", a: "The phenomenon where strict instructional prompts consume so much of the LLM's token limit that there's little room left to process the actual paper." },
+                zh: { q: "什麼是上下文壓縮 (Context Squeeze)？", a: "嚴格的指令提示詞消耗了 LLM 大量的 Token 限制，導致幾乎沒有空間來處理實際論文的現象。" }
+            };
+            const current = cards[lang];
+
+            return (
+                <section id="flashcards" className="py-8 border-b border-gray-200 dark:border-gray-800">
+                    <h2 className="text-3xl font-bold mb-6">Interactive: Flashcards</h2>
+                    <div 
+                        className="cursor-pointer max-w-md mx-auto perspective-1000 h-64"
+                        onClick={() => setFlipped(!flipped)}
+                    >
+                        <div className={`relative w-full h-full transition-transform duration-500 transform-style-preserve-3d rounded-xl shadow-lg flex items-center justify-center p-6 text-center ${flipped ? 'bg-blue-100 dark:bg-blue-900 text-blue-900 dark:text-blue-100' : 'bg-white dark:bg-gray-800 border-2 border-dashed border-gray-300 dark:border-gray-600'}`}>
+                            <div className="text-xl font-medium">
+                                {flipped ? current.a : current.q}
+                                <div className="mt-4 text-xs opacity-50">{flipped ? "(Click to flip back)" : "(Click to flip)"}</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        const InteractiveGame = ({ lang }) => {
+            const [selected, setSelected] = useState(null);
+            const [status, setStatus] = useState("");
+
+            const gameData = {
+                en: {
+                    title: "Interactive Game: Match the Preset",
+                    question: "Which Audience Preset automatically injects 'Flashcards' and 'Interactive Games' into the final React application?",
+                    options: [
+                        { id: "prof", label: "A) Professor", correct: false },
+                        { id: "student", label: "B) Student", correct: true },
+                        { id: "exec", label: "C) Executive", correct: false }
+                    ],
+                    correct: "Correct! The Student preset creates a friendly, highly interactive learning environment.",
+                    incorrect: "Try again! Think about who would benefit most from interactive study aids."
+                },
+                zh: {
+                    title: "互動遊戲：匹配預設受眾",
+                    question: "哪一個受眾預設會自動將「記憶字卡」和「互動遊戲」注入到最終的 React 應用程式中？",
+                    options: [
+                        { id: "prof", label: "A) 教授 (Professor)", correct: false },
+                        { id: "student", label: "B) 學生 (Student)", correct: true },
+                        { id: "exec", label: "C) 高階主管 (Executive)", correct: false }
+                    ],
+                    correct: "答對了！「學生」預設會創建一個友好且高度互動的學習環境。",
+                    incorrect: "再試一次！想想誰最能從互動學習輔助工具中受益。"
+                }
+            };
+
+            const data = gameData[lang];
+
+            const handleSelect = (opt) => {
+                setSelected(opt.id);
+                setStatus(opt.correct ? data.correct : data.incorrect);
+            };
+
+            return (
+                <section id="interactive" className="py-8 border-b border-gray-200 dark:border-gray-800">
+                    <h2 className="text-3xl font-bold mb-6">{data.title}</h2>
+                    <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
+                        <p className="text-lg mb-4">{data.question}</p>
+                        <div className="flex flex-col gap-3">
+                            {data.options.map(opt => (
+                                <button 
+                                    key={opt.id}
+                                    onClick={() => handleSelect(opt)}
+                                    className={`p-3 text-left rounded-lg border transition-colors ${selected === opt.id ? (opt.correct ? 'bg-green-100 border-green-500 dark:bg-green-900' : 'bg-red-100 border-red-500 dark:bg-red-900') : 'hover:bg-gray-50 dark:hover:bg-gray-700 border-gray-300 dark:border-gray-600'}`}
+                                >
+                                    {opt.label}
+                                </button>
+                            ))}
+                        </div>
+                        {status && (
+                            <div className={`mt-4 p-3 rounded-lg text-sm font-medium ${status.includes('!') && !status.includes('Try') ? 'text-green-700 bg-green-50 dark:text-green-200 dark:bg-green-900/50' : 'text-red-700 bg-red-50 dark:text-red-200 dark:bg-red-900/50'}`}>
+                                {status}
+                            </div>
+                        )}
+                    </div>
+                </section>
+            );
+        };
+
+        const App = () => {
+            const [lang, setLang] = useState('en');
+            const [theme, setTheme] = useState('light');
+
+            useEffect(() => {
+                try {
+                    const savedLang = localStorage.getItem('lang');
+                    if (savedLang) setLang(savedLang);
+                    const savedTheme = localStorage.getItem('theme');
+                    if (savedTheme) {
+                        setTheme(savedTheme);
+                        if (savedTheme === 'dark') document.documentElement.classList.add('dark');
+                    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                        setTheme('dark');
+                        document.documentElement.classList.add('dark');
+                    }
+                } catch(e) {}
+            }, []);
+
+            useEffect(() => {
+                if (window.MathJax && window.MathJax.typesetClear) {
+                    try {
+                        window.MathJax.typesetClear();
+                        window.MathJax.typesetPromise().catch((err) => console.log('MathJax error:', err));
+                    } catch (e) {}
+                }
+            }, [lang]);
+
+            const t = CONTENT[lang];
+
+            return (
+                <div className="pt-24 pb-20 px-4 max-w-4xl mx-auto font-sans">
+                    <StickyNav lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} t={t} />
+                    
+                    <header className="mb-12 text-center">
+                        <h1 className="text-5xl font-extrabold mb-4 bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-purple-600">
+                            {t.title}
+                        </h1>
+                        <p className="text-xl text-gray-600 dark:text-gray-400">
+                            {t.subtitle}
+                        </p>
+                        <div className="mt-6">
+                            <a href="#" className="text-blue-500 hover:underline text-sm font-medium">Further Reading: PromptGen Project Repository</a>
+                        </div>
+                    </header>
+
+                    <div className="space-y-4">
+                        <Section id="intro" title={t.section_1_title} paragraphs={t.section_1_body} />
+                        <Section id="superiority" title={t.section_2_title} paragraphs={t.section_2_body} />
+                        <Section id="how" title={t.section_3_title} paragraphs={t.section_3_body} />
+                        
+                        <section className="py-8 border-b border-gray-200 dark:border-gray-800">
+                            <h2 className="text-3xl font-bold mb-6 text-gray-800 dark:text-gray-100">Math In Action</h2>
+                            <p className="text-lg leading-relaxed text-gray-700 dark:text-gray-300 mb-4">
+                                To demonstrate MathJax capability, consider the core optimization function of the PromptGen process, minimizing information loss {'$L$'} over generation time {'$t$'}:
+                            </p>
+                            <div className="my-6">
+                                {`$$ L(t) = \\int_{0}^{T} \\left( \\alpha \\cdot \\text{Complexity}(x) - \\beta \\cdot \\text{Understanding}(x, t) \\right)^2 dx $$`}
+                            </div>
+                            <p className="text-lg leading-relaxed text-gray-700 dark:text-gray-300">
+                                This formula indicates that the AI acts to minimize the squared difference between the inherent complexity of the paper {`$\\alpha$`} and the student's understanding {`$\\beta$`} over time.
+                            </p>
+                        </section>
+
+                        <Section id="swot" title={t.section_4_title} paragraphs={t.section_4_body} />
+                        <Section id="metrics" title={t.section_5_title} paragraphs={t.section_5_body} />
+                        <Section id="applications" title={t.section_6_title} paragraphs={t.section_6_body} />
+                        
+                        <InteractiveGame lang={lang} />
+                        <Flashcards lang={lang} />
+                        
+                        <Section id="future" title={t.section_9_title} paragraphs={t.section_9_body} />
+                    </div>
+
+                    <footer className="mt-16 pt-8 border-t border-gray-200 dark:border-gray-800 text-center text-sm text-gray-500">
+                        <p>Default model: &lt;name it&gt;</p>
+                        <p>License / privacy / offline: MIT teaching bundle, all placeholder data, fully offline-capable</p>
+                        <p className="mt-4">Generated via PromptGen</p>
+                    </footer>
+                </div>
+            );
+        };
+
+        try {
+            const rootNode = document.getElementById('root');
+            const root = ReactDOM.createRoot(rootNode);
+            root.render(
+                <ErrorBoundary>
+                    <App />
+                </ErrorBoundary>
+            );
+        } catch (error) {
+            document.getElementById('root').innerHTML = '<div style="color:red; padding:20px;"><h1>Critical Render Error</h1><pre>' + error.stack + '</pre></div>';
+        }
+    </script>
+</body>
+</html>
